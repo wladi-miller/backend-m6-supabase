@@ -5,12 +5,15 @@
   "license": "ISC",
   "author": "",
   "type": "module",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
-    "supabase:types": "supabase gen types typescript --remote pcanjbheuzqvnpuvrsku --schema public > src/types/database.types.ts",
-    "start": "npx tsc && npx tsx src/index.ts",
+    "supabase:types": "node scripts/generate-types.mjs",
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run build && node --test tests/api.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

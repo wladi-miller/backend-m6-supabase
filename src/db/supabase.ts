@@ -13,3 +13,9 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
+
+export const createUserClient = (token: string) => {
+  return createClient<Database>(supabaseUrl, supabaseAnonKey, {
+    accessToken: async () => token,
+  });
+};

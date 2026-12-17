@@ -12,7 +12,7 @@ export const requestLogger = (
     const durationMs = Date.now() - start;
     logger.info("HTTP Request", {
       method: req.method,
-      path: req.originalUrl,
+      path: req.path,
       status: res.statusCode,
       durationMs,
     });

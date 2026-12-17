@@ -49,20 +49,20 @@ export type Database = {
           created_at: string
           id: number
           Nachname: string | null
-          Vornmae: string | null
+          Vorname: string | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
           Nachname?: string | null
-          Vornmae?: string | null
+          Vorname?: string | null
         }
         Update: {
           created_at?: string
           id?: number
           Nachname?: string | null
-          Vornmae?: string | null
+          Vorname?: string | null
         }
         Relationships: []
       }

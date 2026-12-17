@@ -1,20 +1,11 @@
-import express from "express";
-import router from "./routes/router.js";
-import { requestLogger } from "./middleware/requestLogger.js";
+import { app } from "./app.js";
+import { logger } from "./utils/logger.js";
 
-const app = express();
-const port = 3000;
-
-app.use(express.json());
-
-app.use(requestLogger);
-
-app.get("/", (req, res) => {
-  res.json({ status: "ok", service: "backend-m6-supabase" });
-});
-
-app.use("/api", router);
+const port = Number(process.env.PORT ?? 3000);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT muss zwischen 1 und 65535 liegen.");
+}
 
 app.listen(port, () => {
-  console.log(`Server is running at http://localhost:${port}`);
+  logger.info(`Server läuft auf http://localhost:${port}`);
 });
