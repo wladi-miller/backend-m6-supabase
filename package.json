@@ -7,6 +7,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
+    "supabase:types": "supabase gen types typescript --remote pcanjbheuzqvnpuvrsku --schema public > src/types/database.types.ts",
     "start": "npx tsc && npx tsx src/index.ts",
     "lint": "eslint .",
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -16,6 +17,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
+    "supabase": "^3.6.0",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0"

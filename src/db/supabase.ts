@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { env } from "node:process";
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "../types/database.types.js";
 
 const supabaseUrl = env.SUPABASE_URL;
 const supabaseAnonKey = env.SUPABASE_ANON_KEY;
@@ -11,4 +12,4 @@ if (!supabaseUrl || !supabaseAnonKey) {
   );
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);

@@ -5,10 +5,12 @@ import { requestLogger } from "./middleware/requestLogger.js";
 const app = express();
 const port = 3000;
 
+app.use(express.json());
+
 app.use(requestLogger);
 
 app.get("/", (req, res) => {
-  res.send("Hello, Test!");
+  res.json({ status: "ok", service: "backend-m6-supabase" });
 });
 
 app.use("/api", router);
