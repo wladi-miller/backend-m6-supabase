@@ -1,5 +1,5 @@
 import express from "express";
-import kurseRoutes from "./router/kurse.route.js";
+import router from "./routes/router.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 
 const app = express();
@@ -11,7 +11,7 @@ app.get("/", (req, res) => {
   res.send("Hello, Test!");
 });
 
-app.use("/kurse", kurseRoutes);
+app.use("/api", router);
 
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);
