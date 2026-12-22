@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { supabase } from "../../db/supabase.js";
 import { getRange, requireId } from "../../utils/validation.js";
+import type { TablesInsert } from "../../types/database.types.js";
 
 const columns = "id, Kursname, LehrerID";
 
@@ -30,4 +31,34 @@ export async function getKursById(req: Request, res: Response) {
     return;
   }
   res.json(data);
+}
+
+export async function createKurs(req: Request, res: Response) {
+  const { Kursname: KursnameRaw, LehrerID } = req.body;
+
+  if (typeof KursnameRaw !== "string") {
+    res.status(400).json({ message: "Kursname ist erforderlich." });
+    return;
+  }
+
+  const Kursname = KursnameRaw.trim();
+
+  if (Kursname === "") {
+    res.status(400).json({ message: "Kursname darf nicht leer sein." });
+    return;
+  }
+
+  const newKurs: TablesInsert<"Kurs"> = { Kursname, LehrerID };
+
+  const { data, error } = await supabase
+    .from("Kurs")
+    .insert(newKurs)
+    .select()
+    .single();
+
+  if (error) {
+    console.error(error);
+    throw error;
+  }
+  res.status(201).json(data);
 }

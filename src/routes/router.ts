@@ -1,5 +1,5 @@
-import { Router } from "express";
-import { getKurse, getKursById } from "./kurse/kurse.controller.js";
+import { json, Router } from "express";
+import { createKurs, getKurse, getKursById } from "./kurse/kurse.controller.js";
 import { getLehrer, getLehrerById } from "./lehrer/lehrer.controller.js";
 import {
   getSchueler,
@@ -11,6 +11,7 @@ const router = Router();
 
 router.get("/kurse", getKurse);
 router.get("/kurse/:id", getKursById);
+router.post("/kurse", json(), createKurs);
 
 router.get("/lehrer", getLehrer);
 router.get("/lehrer/:id", getLehrerById);
