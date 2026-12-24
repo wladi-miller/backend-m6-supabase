@@ -3,7 +3,7 @@ import { supabase } from "../../db/supabase.js";
 import { getRange, requireId } from "../../utils/validation.js";
 import type { TablesInsert, TablesUpdate } from "../../types/database.types.js";
 
-const columns = "id, Vorname, Nachname";
+const columns = "id, Vorname, Nachname, Schueler_Kurs(Kurs(Kursname, id))";
 
 export async function getSchueler(req: Request, res: Response) {
   const { from, to } = getRange(req.query);

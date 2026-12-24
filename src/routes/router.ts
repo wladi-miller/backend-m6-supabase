@@ -6,6 +6,7 @@ import {
   updateKurs,
   deleteKurs,
 } from "./kurse/kurse.controller.js";
+import { updateSchuelerToKurs } from "./schueler-kurs/schueler-kurs.controller.js";
 import { getLehrer, getLehrerById } from "./lehrer/lehrer.controller.js";
 import {
   getSchueler,
@@ -14,7 +15,10 @@ import {
   updateSchueler,
   deleteSchueler,
 } from "./schueler/schueler.controller.js";
-import { getSchuelerKurse } from "./schueler-kurs/schueler-kurs.controller.js";
+import {
+  getSchuelerKurse,
+  addSchuelerToKurs,
+} from "./schueler-kurs/schueler-kurs.controller.js";
 
 const router = Router();
 
@@ -35,5 +39,11 @@ router.delete("/schueler/:id", json(), deleteSchueler);
 
 router.get("/schueler-kurs", getSchuelerKurse);
 router.get("/schueler-kurs/kursnummer/:kursnummer", getSchuelerKurse);
+router.post("/schueler-kurs", json(), addSchuelerToKurs);
+router.put(
+  "/schueler-kurs/:schuelerId/:kursnummer",
+  json(),
+  updateSchuelerToKurs,
+);
 
 export default router;
