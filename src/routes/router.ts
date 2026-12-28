@@ -5,6 +5,10 @@ import {
   getKursById,
   updateKurs,
   deleteKurs,
+  createCourseInMongoDB,
+  getCoursesFromMongoDB,
+  updateCourseInMongoDB,
+  deleteCourseFromMongoDB,
 } from "./kurse/kurse.controller.js";
 import { updateSchuelerToKurs } from "./schueler-kurs/schueler-kurs.controller.js";
 import { getLehrer, getLehrerById } from "./lehrer/lehrer.controller.js";
@@ -23,9 +27,14 @@ import {
 const router = Router();
 
 router.get("/kurse", getKurse);
+router.get("/kurse/mongodb", getCoursesFromMongoDB);
 router.get("/kurse/:id", getKursById);
+
 router.post("/kurse", json(), createKurs);
+router.post("/kurse/mongodb", json(), createCourseInMongoDB);
+router.put("/kurse/mongodb/:id", json(), updateCourseInMongoDB);
 router.put("/kurse/:id", json(), updateKurs);
+router.delete("/kurse/mongodb/:id", deleteCourseFromMongoDB);
 router.delete("/kurse/:id", json(), deleteKurs);
 
 router.get("/lehrer", getLehrer);

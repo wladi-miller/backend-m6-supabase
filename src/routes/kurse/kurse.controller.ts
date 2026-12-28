@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
+import { isObjectIdOrHexString } from "mongoose";
 import { supabase } from "../../db/supabase.js";
-import { getRange, requireId } from "../../utils/validation.js";
+import { Course } from "./course.model.js";
+import { getRange, InputError, requireId } from "../../utils/validation.js";
 import type { TablesInsert, TablesUpdate } from "../../types/database.types.js";
 
 const columns = "id, Kursname, LehrerID";
@@ -109,4 +111,71 @@ export async function deleteKurs(req: Request, res: Response) {
     return;
   }
   res.status(200).json(data);
+}
+
+function requireCourseName(name: unknown): string {
+  if (typeof name !== "string" || name.trim() === "") {
+    throw new InputError("Kursname ist erforderlich.");
+  }
+  return name.trim();
+}
+
+function requireMongoCourseId(id: unknown): string {
+  if (typeof id !== "string" || !isObjectIdOrHexString(id)) {
+    throw new InputError("Ungültige MongoDB-Kurs-ID.");
+  }
+  return id;
+}
+
+export async function createCourseInMongoDB(req: Request, res: Response) {
+  const name = requireCourseName(req.body?.name);
+
+  try {
+    const course = new Course({ name });
+    const savedCourse = await course.save();
+    res.status(201).json(savedCourse);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Fehler beim Erstellen des Kurses." });
+  }
+}
+
+export async function getCoursesFromMongoDB(_req: Request, res: Response) {
+  try {
+    const courses = await Course.find();
+    res.status(200).json(courses);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Fehler beim Abrufen der Kurse." });
+  }
+}
+
+export async function updateCourseInMongoDB(req: Request, res: Response) {
+  const id = requireMongoCourseId(req.params.id);
+  const name = requireCourseName(req.body?.name);
+  const course = await Course.findByIdAndUpdate(
+    id,
+    { name },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  );
+
+  if (!course) {
+    res.status(404).json({ message: "Kurs nicht gefunden." });
+    return;
+  }
+  res.json(course);
+}
+
+export async function deleteCourseFromMongoDB(req: Request, res: Response) {
+  const id = requireMongoCourseId(req.params.id);
+  const course = await Course.findByIdAndDelete(id);
+
+  if (!course) {
+    res.status(404).json({ message: "Kurs nicht gefunden." });
+    return;
+  }
+  res.json(course);
 }
