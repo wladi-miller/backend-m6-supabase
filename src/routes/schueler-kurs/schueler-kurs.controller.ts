@@ -1,7 +1,8 @@
 import type { Request, Response } from "express";
 import { supabase } from "../../db/supabase.js";
 import { getRange, InputError, requireId } from "../../utils/validation.js";
-import { isObjectIdOrHexString, model, Schema } from "mongoose";
+import { isObjectIdOrHexString } from "mongoose";
+import { Enrollment } from "./enrollment.model.js";
 import { Student } from "../schueler/student.model.js";
 import { Course } from "../kurse/course.model.js";
 import type { TablesInsert, TablesUpdate } from "../../types/database.types.js";
@@ -77,17 +78,7 @@ export async function updateSchuelerToKurs(req: Request, res: Response) {
   res.json(data);
 }
 
-// MongoDB: Die Note gehört zur Kombination aus Schüler und Kurs.
-const enrollmentSchema = new Schema({
-  studentId: { type: Schema.Types.ObjectId, ref: Student.modelName, required: true },
-  courseId: { type: Schema.Types.ObjectId, ref: Course.modelName, required: true },
-  grade: { type: Number, default: null },
-  createdAt: { type: Date, default: Date.now },
-});
-
-enrollmentSchema.index({ studentId: 1, courseId: 1 }, { unique: true });
-const Enrollment = model("Enrollment", enrollmentSchema, "students_courses");
-
+// MongoDB
 function requireObjectId(value: unknown, label: string): string {
   if (typeof value !== "string" || !isObjectIdOrHexString(value)) {
     throw new InputError(`Ungültige ${label}.`);
