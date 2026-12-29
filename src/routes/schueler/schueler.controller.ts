@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
+import { isObjectIdOrHexString } from "mongoose";
 import { supabase } from "../../db/supabase.js";
-import { getRange, requireId } from "../../utils/validation.js";
+import { Student } from "./student.model.js";
+import { getRange, InputError, requireId } from "../../utils/validation.js";
 import type { TablesInsert, TablesUpdate } from "../../types/database.types.js";
 
 const columns = "id, Vorname, Nachname, Schueler_Kurs(Kurs(Kursname, id))";
@@ -131,4 +133,59 @@ export async function deleteSchueler(req: Request, res: Response) {
     return;
   }
   res.status(200).json(data);
+}
+
+// MongoDB – Collection "students"
+function requireStudentNames(req: Request) {
+  const { firstName, lastName } = req.body ?? {};
+  if (typeof firstName !== "string" || !firstName.trim()) {
+    throw new InputError("Vorname ist erforderlich.");
+  }
+  if (typeof lastName !== "string" || !lastName.trim()) {
+    throw new InputError("Nachname ist erforderlich.");
+  }
+  return { firstName: firstName.trim(), lastName: lastName.trim() };
+}
+
+function requireMongoStudentId(id: unknown): string {
+  if (typeof id !== "string" || !isObjectIdOrHexString(id)) {
+    throw new InputError("Ungültige MongoDB-Schüler-ID.");
+  }
+  return id;
+}
+
+export async function getStudentsFromMongoDB(_req: Request, res: Response) {
+  const students = await Student.find();
+  res.json(students);
+}
+
+export async function createStudentInMongoDB(req: Request, res: Response) {
+  const student = await Student.create(requireStudentNames(req));
+  res.status(201).json(student);
+}
+
+export async function updateStudentInMongoDB(req: Request, res: Response) {
+  const id = requireMongoStudentId(req.params.id);
+  const names = requireStudentNames(req);
+  const student = await Student.findByIdAndUpdate(id, names, {
+    returnDocument: "after",
+    runValidators: true,
+  });
+
+  if (!student) {
+    res.status(404).json({ message: "Schüler nicht gefunden." });
+    return;
+  }
+  res.json(student);
+}
+
+export async function deleteStudentFromMongoDB(req: Request, res: Response) {
+  const id = requireMongoStudentId(req.params.id);
+  const student = await Student.findByIdAndDelete(id);
+
+  if (!student) {
+    res.status(404).json({ message: "Schüler nicht gefunden." });
+    return;
+  }
+  res.json(student);
 }
